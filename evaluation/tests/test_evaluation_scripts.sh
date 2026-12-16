@@ -130,15 +130,22 @@ execute_pash_and_check_diff() {
         { time pash $@ ; } 1> "$pash_output" 2> >(tee -a "${pash_time}" >&2) &&
         diff -s "$seq_output" "$pash_output" | head | tee -a "${pash_time}" >&2
     else
-        { time pash $@ ; } 1> "$pash_output" 2>> "${pash_time}" &&
+        { time pash $@ ; } 1> "$pash_output" 2>> "${pash_time}"
+        pash_ec=$?
         b="$(cat "$pash_time")";
         test_diff_ec=$(cmp -s "$seq_output" "$pash_output" && echo 0 || echo 1)
+        ## PaSh must also exit like bash: a failed --assert_* check makes PaSh exit 1 even though the
+        ## fallback to bash gives the right output, so comparing outputs alone cannot see it.
+        exit_note=""
+        if [ "$pash_ec" -ne "${seq_ec:-$pash_ec}" ]; then
+            exit_note=" (exit code: pash $pash_ec, bash $seq_ec)"
+        fi
         # differ
         script=$(basename $script_to_execute)
-        if [ $test_diff_ec -ne 0 ]; then
+        if [ $test_diff_ec -ne 0 ] || [ -n "$exit_note" ]; then
             c=$(diff -s "$seq_output" "$pash_output" | head)
             echo "$c$b" > "${pash_time}"
-            echo "$script are not identical with flags $@" >> $test_results_dir/result_status
+            echo "$script are not identical with flags $@$exit_note" >> $test_results_dir/result_status
         else
             echo "Files $seq_output and $pash_output are identical" > "${pash_time}"
             echo "$script are identical with flags $@" >> $test_results_dir/result_status
@@ -200,7 +207,8 @@ execute_tests() {
         echo -n "|-- Executing the script with bash..."
         { time /bin/bash "$script_to_execute" > $seq_output ; } \
             < "$stdin_redir" 2>> "${seq_time}"
-        echo "   exited with $?"
+        seq_ec=$?
+        echo "   exited with $seq_ec"
         tail -n1 ${seq_time} >> ${results_time_bash}
         for conf in "${configurations[@]}"; do
             if [[ "${conf[*]}" =~ "bash" ]] && [[ "${bash_skip[*]}" =~ "$microbenchmark" ]]; then
@@ -222,7 +230,10 @@ execute_tests() {
 }
 
 execute_tests "" "${script_microbenchmarks[@]}"
-execute_tests "--assert_all_regions_parallelizable" "${pipeline_microbenchmarks[@]}"
+## --assert_compiler_success as well: a region that raises an exception during compilation (for example an
+## unrecognised redirection) runs as plain bash with the right output and is not counted as unparallelizable,
+## so --assert_all_regions_parallelizable alone does not catch it.
+execute_tests "--assert_all_regions_parallelizable --assert_compiler_success" "${pipeline_microbenchmarks[@]}"
 
 #cat ${results_time} | sed 's/,/./' > /tmp/a
 #cat /tmp/a | sed 's/@/,/' > ${results_time}
