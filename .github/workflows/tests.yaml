@@ -85,6 +85,12 @@ jobs:
           run: |
             # check if everything executed without errors
             cd scripts/workflow && bash exit_code.sh
+        - name: Speedup smoke test
+          run: |
+            # a few simple pipelines must still be parallelized and run faster than bash
+            source python_pkgs/bin/activate
+            export PASH_TOP=$PWD/src/pash
+            bash evaluation/tests/check_speedup.sh
 
     shellcheck:
       runs-on: ubuntu-latest
