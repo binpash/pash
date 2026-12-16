@@ -112,6 +112,8 @@ pipeline_microbenchmarks=(
     tr-test              # Tests all possible behaviors of tr that exist in our evaluation
     grep-test            # Tests some interesting grep invocations
     ann-agg              # Tests custom aggregators in annotations
+    redir_to_file        # Tests that an output redirection (`> file`) does not stop parallelization
+    redir_from_file      # Tests that an input redirection (`< file`) does not stop parallelization
     # # # # micro_1000           # Not being run anymore, as it is very slow. Tests whether the compiler is fast enough. It is a huge pipeline without any computation.
 )
 bash_skip=(
