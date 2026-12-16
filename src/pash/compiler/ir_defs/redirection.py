@@ -33,11 +33,20 @@ class Redirection:
     def is_to_file(self):
         return self.redir_type == "File" and self.redir_subtype == "To"
 
+    def fd_number(self):
+        ## shasta represents the file descriptor as ("fixed", n) for `n> file`
+        ## or ("var", name) for `{name}> file`; the old libdash parser gave the bare n.
+        ## stream_id keeps shasta's form, since to_ast() must return it unchanged.
+        fd = self.stream_id
+        if isinstance(fd, (tuple, list)) and len(fd) == 2 and fd[0] == "fixed":
+            return fd[1]
+        return fd
+
     def is_for_stdout(self):
-        return self.stream_id == 1
+        return self.fd_number() == 1
 
     def is_from_file(self):
         return self.redir_type == "File" and self.redir_subtype == "From"
 
     def is_for_stdin(self):
-        return self.stream_id == 0
+        return self.fd_number() == 0
