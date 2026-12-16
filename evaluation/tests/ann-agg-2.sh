@@ -2,7 +2,7 @@
 
 ## Test contains command aliases with annotations that point to custom aggregators
 
-FILE="$PASH_TOP/evaluation/tests/input/ab.txt"
+FILE="$PASH_TOP/../../evaluation/tests/input/ab.txt"
 
 test_uniq_1() {
   uniq
