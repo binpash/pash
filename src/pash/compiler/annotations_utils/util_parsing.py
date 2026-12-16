@@ -62,6 +62,25 @@ def fix_parsing_newline(arg):
         return arg
 
 
+def attached_option_value(word, set_of_all_options):
+    """Split a word whose option value is attached: `-n1`, `-d,`, `-f1`, `--lines=1`, and the
+    historical `-5` for a command with an `-n` option (head, tail). Returns (option, value) or None.
+    The caller tries exact matches against the flag and option tables first."""
+    if len(word) < 2 or word[0] != "-" or word == "--":
+        return None
+    if word.startswith("--"):
+        if "=" in word:
+            opt, val = word.split("=", 1)
+            if opt in set_of_all_options:
+                return opt, val
+        return None
+    if len(word) > 2 and word[:2] in set_of_all_options:
+        return word[:2], word[2:]
+    if word[1:].isdigit() and "-n" in set_of_all_options:
+        return "-n", word[1:]
+    return None
+
+
 def parse_arg_list_to_command_invocation(
     command, flags_options_operands
 ) -> CommandInvocationInitial:
@@ -102,6 +121,18 @@ def parse_arg_list_to_command_invocation(
             potential_flag_or_option_name == "-"
         ):  # switch to operand mode (interpreted as hyphen-stdin)
             break
+        elif (
+            attached := attached_option_value(
+                potential_flag_or_option_name, set_of_all_options
+            )
+        ) is not None:
+            ## the value is attached to its option (`head -n1`, `cut -d,`, `--lines=1`, `head -5`);
+            ## without this the word ended option parsing and became an operand, i.e. an input file
+            opt, val = attached
+            option = Option(
+                dict_option_to_primary_repr.get(opt, opt), Arg.string_to_arg(val)
+            )
+            flag_option_list.append(option)
         elif are_all_individually_flags(
             potential_flag_or_option_name, set_of_all_flags
         ):

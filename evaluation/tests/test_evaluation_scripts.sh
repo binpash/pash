@@ -112,6 +112,7 @@ pipeline_microbenchmarks=(
     tr-test              # Tests all possible behaviors of tr that exist in our evaluation
     grep-test            # Tests some interesting grep invocations
     ann-agg              # Tests custom aggregators in annotations
+    attached_option_values # Tests options whose value is attached (`cut -c1-3`, `head -5`)
     # # # # micro_1000           # Not being run anymore, as it is very slow. Tests whether the compiler is fast enough. It is a huge pipeline without any computation.
 )
 bash_skip=(
