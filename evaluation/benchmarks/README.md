@@ -2,38 +2,39 @@
 Quick Jump: [one-liners](#common-unix-one-liners) | [unix50](#unix-50-from-bell-labs) | [weather analysis](#noaa-weather-analysis) | [web indexing](#wikipedia-web-indexing)
 
 _Most benchmark sets in the evaluation infrastructure include a `input/setup.sh` script for fetching inputs and setting up the experiment appropriately._
-See [Running other script]() later.
+
+_The EuroSys instructions below are historical: the runner scripts in [evaluation/other/eurosys](../other/eurosys) still expect the old directory layout._
 
 #### Common Unix one-liners
 
-The one-liner scripts are included in [evaluation/microbenchmarks](../evaluation/microbenchmarks).
+The one-liner scripts are included in [evaluation/benchmarks/oneliners](oneliners).
 The list of scripts (and their correspondence to the names in the paper) are seen below:
- - minimal_grep.sh       # EuroSys: nfa-regex
- - minimal_sort.sh       # EuroSys: sort
- - topn.sh               # EuroSys: top-n
+ - nfa-regex.sh          # EuroSys: nfa-regex
+ - sort.sh               # EuroSys: sort
+ - top-n.sh              # EuroSys: top-n
  - wf.sh                 # EuroSys: wf
  - spell.sh              # EuroSys: spell
  - diff.sh               # EuroSys: difference
- - bigrams.sh            # EuroSys: bi-grams
+ - bi-grams.sh           # EuroSys: bi-grams
  - set-diff.sh           # EuroSys: set-difference
- - double_sort.sh        # EuroSys: sort-sort
- - shortest_scripts.sh   # EuroSys: shortest-scripts
+ - sort-sort.sh          # EuroSys: sort-sort
+ - shortest-scripts.sh   # EuroSys: shortest-scripts
 
 The inputs that we are going to run them on are defined in
  - `*_env_small.sh` (for the small input)
  - `*_env.sh` (for the large EuroSys eval input, usually 10x larger than the small)
 
 Before running the script we first need to `cd` to the correct directory
-  `cd $PASH_TOP/evaluation/eurosys`
+  `cd $PASH_TOP/evaluation/other/eurosys`
 
-The script that runs PaSh on these programs is: [evaluation/eurosys/execute_eurosys_one_liners.sh](../evaluation/eurosys/execute_eurosys_one_liners.sh) 
+The script that runs PaSh on these programs is: [evaluation/other/eurosys/execute_eurosys_one_liners.sh](../other/eurosys/execute_eurosys_one_liners.sh) 
 There are three modes of execution (can be seen by calling the script with the -h flag):
 
   1. Small inputs | --width 2, 16 | Only full PaSh config
   2. Small inputs | --width 2, 16 | All PaSh configs
   3. Big inputs | -- width 2, 4, 8, 16, 32, 64 | All PaSh configs
 
-The script [evaluation/eurosys/execute_eurosys_one_liners.sh](../evaluation/eurosys/execute_eurosys_one_liners.sh) is based on [evaluation/execute_compile_evaluation_script.sh](../evaluation/execute_compile_evaluation_script.sh) that correctly sets up PaSh for the different configurations.
+The script [evaluation/other/eurosys/execute_eurosys_one_liners.sh](../other/eurosys/execute_eurosys_one_liners.sh) is based on [evaluation/other/eurosys/execute_compile_evaluation_script.sh](../other/eurosys/execute_compile_evaluation_script.sh) that correctly sets up PaSh for the different configurations.
 
 If you just want to check that PaSh achieves speedups as presented in the paper you can just run 1 with option `-s`.
 
@@ -51,11 +52,11 @@ cd $PASH_TOP/compiler
 python3 gather_results.py --eurosys2021
 ```
 
-This will create plots for all invocations of `evaluation/eurosys/execute_eurosys_one_liners.sh`, one for each flag.
+This will create plots for all invocations of `evaluation/other/eurosys/execute_eurosys_one_liners.sh`, one for each flag.
 The plots are:
-* for `-s`: [evaluation/plots/small_tiling_throughput_scaleup.pdf](evaluation/plots/small_tiling_throughput_scaleup.pdf)
-* for `-m`: [evaluation/plots/medium_tiling_throughput_scaleup.pdf](../evaluation/plots/medium_tiling_throughput_scaleup.pdf)
-* for `-l`: [evaluation/plots/tiling_throughput_scaleup.pdf](../evaluation/plots/tiling_throughput_scaleup.pdf)
+* for `-s`: `evaluation/plots/small_tiling_throughput_scaleup.pdf`
+* for `-m`: `evaluation/plots/medium_tiling_throughput_scaleup.pdf`
+* for `-l`: `evaluation/plots/tiling_throughput_scaleup.pdf`
 
 Note that `-m` supersedes `-s` but `-l` does not supersede any of the two.
 
@@ -64,13 +65,13 @@ therefore having 0 speedups in some points of the plots.
 
 #### Unix50 from Bell Labs
 
-All of the Unix50 pipelines are in [evaluation/unix50/unix50.sh](../evaluation/unix50/unix50.sh).
-The inputs of the pipelines are in [evaluation/unix50/](../evaluation/unix50/).
+All of the Unix50 pipelines are in [evaluation/benchmarks/unix50](unix50).
+The inputs of the pipelines are in [evaluation/benchmarks/unix50/input](unix50/input).
 
 Before running the script we first need to move to the correct directory
-  `cd $PASH_TOP/evaluation/eurosys`
+  `cd $PASH_TOP/evaluation/other/eurosys`
 
-The script that runs PaSh on these programs is: [evaluation/eurosys/execute_unix_benchmarks.sh](../evaluation/eurosys/execute_unix_benchmarks.sh) 
+The script that runs PaSh on these programs is: [evaluation/other/eurosys/execute_unix_benchmarks.sh](../other/eurosys/execute_unix_benchmarks.sh) 
 There are two modes of execution (can be seen by calling the script with the -h flag):
 
   1. Small inputs (1GB) | --width 4
@@ -93,11 +94,11 @@ python3 gather_results.py --eurosys2021
 This will create plots for both "1GB --width 4" and for "10GB --width 16".
 
 The plots are in:
-- for `-s`: [evaluation/plots/unix50_1GB_individual_speedups_4.pdf](../evaluation/plots/unix50_1GB_individual_speedups_4.pdf)
-- for `-l`: [evaluation/plots/unix50_10GB_individual_speedups_16.pdf](../evaluation/plots/unix50_10GB_individual_speedups_16.pdf)
+- for `-s`: `evaluation/plots/unix50_1GB_individual_speedups_4.pdf`
+- for `-l`: `evaluation/plots/unix50_10GB_individual_speedups_16.pdf`
 
 Note that the pipelines in the plot are sorted with respect to speedup, and not by their ID.
-So the first pipeline does not necessarily correspond to the first pipeline in [evaluation/unix50](../evaluation/unix50).
+So the first pipeline does not necessarily correspond to the first pipeline in [evaluation/benchmarks/unix50](unix50).
 
 There are two small differences of these plots compared to Figure 10.
 These differences are due to the evolution of PaSh and the refinement of its annotations.
@@ -120,9 +121,9 @@ are `curl`ed from a server in the local network and therefore
 cannot be accessed from elsewhere.
 
 Before running the script we first need to move to the correct directory
-  `cd $PASH_TOP/evaluation/eurosys`
+  `cd $PASH_TOP/evaluation/other/eurosys`
 
-The program that we run, described in Section 6.3, can be seen in [evaluation/scripts/max-temp-complete.sh](../evaluation/scripts/max-temp-complete.sh).
+The program that we run, described in Section 6.3, can be seen in [evaluation/benchmarks/max-temp/max-temp.sh](max-temp/max-temp.sh).
 It takes as input a sequence of lines each containing a year (e.g. using `seq 2000 2004`).
 
 To run the script with a single year of input use:
@@ -135,8 +136,8 @@ It runs the script on:
 - pash --width 16
 
 The results are saved in:
-- [evaluation/results/max-temp-complete-2000-2000-seq.time](../evaluation/results/max-temp-complete-2000-2000-seq.time)
-- [evaluation/results/max-temp-complete-2000-2000-16-pash.time](../evaluation/results/max-temp-complete-2000-2000-16-pash.time)
+- `evaluation/results/max-temp-complete-2000-2000-seq.time`
+- `evaluation/results/max-temp-complete-2000-2000-16-pash.time`
 
 If you want to run the program with 5 years of input (as is done in Section 6.3)
 you need to use the following:
@@ -146,22 +147,22 @@ It should take less than an hour.
 It also runs the script with bash and pash --width 16.
 
 The results are saved in:
-- [evaluation/results/max-temp-complete-2000-2004-seq.time](../evaluation/results/max-temp-complete-2000-2004-seq.time)
-- [evaluation/results/max-temp-complete-2000-2004-16-pash.time](../evaluation/results/max-temp-complete-2000-2004-16-pash.time)
+- `evaluation/results/max-temp-complete-2000-2004-seq.time`
+- `evaluation/results/max-temp-complete-2000-2004-16-pash.time`
 
 If you want to separate the preprocessing and processing (as done in Section 6.3)
 you need to add the `-e` flag to either 1 or 5 year execution, e.g.:
   `./execute_max_temp_dish_evaluation.sh -l -e`
 
 This runs:
-- `evaluation/scripts/max-temp-preprocess.sh`
-- `evaluation/scripts/max-temp-process.sh`
+- [evaluation/benchmarks/max-temp/max-temp-preprocess.sh](max-temp/max-temp-preprocess.sh)
+- [evaluation/benchmarks/max-temp/max-temp-process.sh](max-temp/max-temp-process.sh)
 
 with bash, and pash --width 16. It saves results in:
-- [evaluation/results/max-temp-preprocess-2000-2000-seq.time](../evaluation/results/max-temp-preprocess-2000-2000-seq.time)
-- [evaluation/results/max-temp-preprocess-2000-2000-16-pash.time](../evaluation/results/max-temp-preprocess-2000-2000-16-pash.time)
-- [evaluation/results/max-temp-process-2000-2000-seq.time](../evaluation/results/max-temp-process-2000-2000-seq.time)
-- [evaluation/results/max-temp-process-2000-2000-16-pash.time](../evaluation/results/max-temp-process-2000-2000-16-pash.time)
+- `evaluation/results/max-temp-preprocess-2000-2000-seq.time`
+- `evaluation/results/max-temp-preprocess-2000-2000-16-pash.time`
+- `evaluation/results/max-temp-process-2000-2000-seq.time`
+- `evaluation/results/max-temp-process-2000-2000-16-pash.time`
 
 and similarly for the large inputs (2000-2004).
 
@@ -176,9 +177,9 @@ Note that input files that are needed by this script (complete Wikipedia)
 are saved locally on the server and therefore this program cannot be run from elsewhere.
 
 Before running the script we first need to move to the correct directory
-  `cd $PASH_TOP/evaluation/eurosys`
+  `cd $PASH_TOP/evaluation/other/eurosys`
 
-The program that we run, described in Section 6.4, can be seen in [evaluation/scripts/web-index.sh](../evaluation/scripts/web-index.sh).
+The program that we run, described in Section 6.4, can be seen in [evaluation/benchmarks/web-index/web-index.sh](web-index/web-index.sh).
 It requires having set the `$IN`, `$WIKI`, and `$WEB_INDEX_DIR` variables.
 
 To run the script for a 1000 wikipedia links use:
@@ -188,14 +189,14 @@ This sets up the required variables and should take less than 5 minutes.
 It runs the script with bash, pash --width 2, pash --width 16.
 
 The results are saved in:
-- [evaluation/results/web-index-1000-seq.time](../evaluation/results/web-index-1000-seq.time)
-- [evaluation/results/web-index-1000-2-pash.time](../evaluation/results/web-index-1000-2-pash.time)
-- [evaluation/results/web-index-1000-16-pash.time](../evaluation/results/web-index-1000-16-pash.time)
+- `evaluation/results/web-index-1000-seq.time`
+- `evaluation/results/web-index-1000-2-pash.time`
+- `evaluation/results/web-index-1000-16-pash.time`
 
 If you want to run with the EuroSys evaluation inputs (100k links), use:
   `./execute_web_index_dish_evaluation.sh -l`
 
 This should take a couple hours and the results are saved in:
-- [evaluation/results/web-index-100000-seq.time](../evaluation/results/web-index-100000-seq.time)
-- [evaluation/results/web-index-100000-2-pash.time](../evaluation/results/web-index-100000-2-pash.time)
-- [evaluation/results/web-index-100000-16-pash.time](../evaluation/results/web-index-100000-16-pash.time)
+- `evaluation/results/web-index-100000-seq.time`
+- `evaluation/results/web-index-100000-2-pash.time`
+- `evaluation/results/web-index-100000-16-pash.time`
