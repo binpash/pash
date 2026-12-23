@@ -1,5 +1,5 @@
 from __future__ import annotations
-from shasta.ast_node import ArgChar, CArgChar
+from shasta.ast_node import ArgChar, CArgChar, EArgChar, QArgChar
 from util import format_arg_chars, string_to_carg_char_list, log
 
 
@@ -14,6 +14,29 @@ class Arg:
 
     def __repr__(self):
         return format_arg_chars(self.arg_char_list)
+
+    def to_unquoted_string(self) -> str | None:
+        """Return statically known word text without shell quote delimiters.
+
+        Literal, escaped, and recursively quoted characters are supported.
+        Dynamic or unknown argument nodes return None; this method does not
+        perform variable, command, or arithmetic expansion.
+        """
+        def format_unquoted(arg_chars: list[ArgChar]) -> str | None:
+            parts = []
+            for arg_char in arg_chars:
+                if isinstance(arg_char, QArgChar):
+                    inner = format_unquoted(arg_char.arg)
+                    if inner is None:
+                        return None
+                    parts.append(inner)
+                elif isinstance(arg_char, (CArgChar, EArgChar)):
+                    parts.append(arg_char.format())
+                else:
+                    return None
+            return "".join(parts)
+
+        return format_unquoted(self.arg_char_list)
 
     def __eq__(self, other):
         if isinstance(other, Arg):
