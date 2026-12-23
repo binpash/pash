@@ -30,7 +30,7 @@ fi
 # convert to lowercase
 distro=$(printf '%s\n' "$distro" | LC_ALL=C tr '[:upper:]' '[:lower:]')
 # compile the list of the shared required packages
-pkgs="bc curl git graphviz libtool python3 sudo wget"
+pkgs="autoconf automake bc curl git graphviz libtool python3 sudo wget"
 # now do different things depending on distro
 case "$distro" in
     ubuntu*)
@@ -66,7 +66,7 @@ case "$distro" in
         $SUDO apt-get install -y $pkgs
         ;;
     fedora*)
-        pkgs="$pkgs autoconf diffutils gcc-c++ glibc-langpack-en hostname libjpeg-devel make nc pip procps python-devel python3-pip python3-setuptools python3-setuptools python3-testresources zlib-devel"
+        pkgs="$pkgs diffutils gcc-c++ glibc-langpack-en hostname libjpeg-devel make nc pip procps python-devel python3-pip python3-setuptools python3-setuptools python3-testresources zlib-devel"
         if [[ "$show_deps" == 1 ]]; then
             echo "$pkgs" | sort
             exit 0
@@ -75,7 +75,7 @@ case "$distro" in
         $SUDO dnf install -y $pkgs
         ;;
     arch*)
-        pkgs="$pkgs autoconf inetutils libffi make openbsd-netcat pkg-config python-pip"
+        pkgs="$pkgs inetutils libffi make openbsd-netcat pkg-config python-pip"
         if [[ "$show_deps" == 1 ]]; then
             echo "$pkgs" | sort
             exit 0
@@ -86,7 +86,7 @@ case "$distro" in
         yes | $SUDO pacman -S $pkgs
         ;;
     freebsd*)
-        pkgs="$pkgs autoconf gmake gsed libffi  py38-pip"
+        pkgs="$pkgs gmake gsed libffi  py38-pip"
         if [[ "$show_deps" == 1 ]]; then
             echo "$pkgs" | sort
             exit 0

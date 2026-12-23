@@ -33,7 +33,13 @@ echo "Upgrading pip..."
 
 # Install PaSh in editable mode (this also builds runtime binaries via setup.py)
 echo "Installing PaSh and dependencies..."
-"$PYTHON_PKG_DIR/bin/pip" install -e "$REPO_ROOT"
+if ! "$PYTHON_PKG_DIR/bin/pip" install -e "$REPO_ROOT"; then
+    for tool in autoreconf aclocal libtoolize make gcc; do
+        command -v "$tool" > /dev/null 2>&1 || echo "Error: required build tool '$tool' not found" >&2
+    done
+    echo "If libdash failed to build, run scripts/distro-deps.sh or install autoconf, automake and libtool" >&2
+    exit 1
+fi
 
 # Install evaluation dependencies if requested
 if [[ "$install_eval" == 1 ]]; then
