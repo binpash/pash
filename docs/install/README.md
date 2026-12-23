@@ -33,6 +33,8 @@ git clone git@github.com:binpash/pash.git
 
 These scripts have been tested on Ubuntu, Fedora, Debian, and Arch.
 
+For a fully manual setup, note that building `libdash` from source needs `autoconf`, `automake` (which provides `aclocal`) and `libtool`.
+
 
 ### Docker Setup
 

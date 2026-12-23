@@ -15,6 +15,8 @@ pip install pash
 pash -c "echo hi"
 ```
 
+If pip has to build `libdash` from source (for example on ARM Linux), first install `autoconf`, `automake`, `libtool`, `make` and a C compiler.
+
 ## Running PaSh
 
 To parallelize, say, `./evaluation/intro/hello-world.sh` with parallelization degree of 2× run:
